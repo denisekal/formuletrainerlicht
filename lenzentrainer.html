@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+<title>Lenzentrainer</title>
+<meta name="claude:search" content="Formuletrainer lenzen voor 3 havo/vwo natuurkunde. Leerlingen oefenen verhaaltjessommen over lenssterkte, vergroting en de lensformule, met hints in drie stappen.">
+<style>
+/* Layout: smalle kolom; menu met 4 grote kaarten, oefenscherm met opgave, antwoord, feedback */
+:root{--bg:#eef2f7;--card:#ffffff;--ink:#14213d;--muted:#56627a;--line:#d5dde9;--accent:#1f5fbf;--accent-ink:#fff;--ray:#d98a00;--ok:#176b43;--ok-bg:#e3f4ea;--bad:#a33421;--bad-bg:#fbeae6;--warn:#7a5200;--warn-bg:#fff3d6;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--math:Cambria,"Cambria Math","STIX Two Text",Georgia,serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1524;--card:#172136;--ink:#e9eef8;--muted:#a3afc6;--line:#2c3a57;--accent:#7fb0ff;--accent-ink:#0b1426;--ray:#ffbe45;--ok:#7fdcaa;--ok-bg:#123527;--bad:#ff9d8a;--bad-bg:#3d1e1a;--warn:#ffd57a;--warn-bg:#3a2e10;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1524;--card:#172136;--ink:#e9eef8;--muted:#a3afc6;--line:#2c3a57;--accent:#7fb0ff;--accent-ink:#0b1426;--ray:#ffbe45;--ok:#7fdcaa;--ok-bg:#123527;--bad:#ff9d8a;--bad-bg:#3d1e1a;--warn:#ffd57a;--warn-bg:#3a2e10;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--font)}
+main{max-width:820px;margin:0 auto;padding-block:32px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:2rem;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em}
+h2{font-size:1.35rem;margin:0}
+p{margin:0 0 10px}
+.muted{color:var(--muted)}
+button{font:inherit;cursor:pointer;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:10px 18px}
+button:hover:not(:disabled){border-color:var(--accent)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--ray);outline-offset:2px}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.hero{display:flex;gap:24px;align-items:center;justify-content:space-between;margin-bottom:28px}
+.hero svg{width:220px;flex:none}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.menu button{display:flex;flex-direction:column;justify-content:space-between;gap:14px;min-height:170px;text-align:left;padding:22px;border-radius:16px}
+.menu .f{font:1.55rem/1.3 var(--math);color:var(--accent);min-height:64px;display:flex;align-items:center;flex-wrap:wrap}
+.menu b{font-size:1.15rem;display:block}
+.menu span.d{color:var(--muted);font-size:.95rem}
+.bar{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
+.dots{display:flex;gap:6px;margin-bottom:16px}
+.dots i{height:8px;flex:1;border-radius:4px;background:var(--line)}
+.dots i.now{background:var(--accent)}
+.dots i.ok{background:var(--ok)}
+.dots i.no{background:var(--bad)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;margin-bottom:16px}
+.story{font-size:1.2rem;line-height:1.7}
+.fields{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin-top:8px}
+label{display:flex;flex-direction:column;gap:4px;font-size:.9rem;font-weight:600;color:var(--muted)}
+input{font:1.25rem var(--font);color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px 12px;width:190px;max-width:100%}
+input.unit{width:120px}
+.fb{border-radius:14px;padding:18px 22px;margin-bottom:12px;border:1px solid transparent}
+.fb h3{margin:0 0 6px;font-size:1.05rem}
+.fb.ok{background:var(--ok-bg);border-color:var(--ok)}
+.fb.bad{background:var(--bad-bg);border-color:var(--bad)}
+.fb.warn{background:var(--warn-bg);border-color:var(--warn)}
+.fb ul,.fb ol{margin:6px 0;padding-left:22px}
+.fb li{margin-bottom:8px}
+.math{font-family:var(--math);font-size:1.18rem;line-height:2.6;overflow-x:auto}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;margin:0 3px}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 6px}
+.frac>span:last-child{padding:0 6px}
+summary{cursor:pointer;font-weight:600}
+@media (max-width:640px){.menu{grid-template-columns:1fr}.hero svg{display:none}}
+</style>
+<main id="app"></main>
+<script>
+"use strict";
+/* ========= 1. Grootheden en eenheden ========= */
+const Q = {
+  f:{name:"brandpuntsafstand",sym:"f",type:"len"},
+  v:{name:"voorwerpsafstand",sym:"v",type:"len"},
+  b:{name:"beeldafstand",sym:"b",type:"len"},
+  lv:{name:"voorwerpgrootte",sym:"l<sub>v</sub>",type:"len"},
+  lb:{name:"beeldgrootte",sym:"l<sub>b</sub>",type:"len"},
+  S:{name:"sterkte van de lens",sym:"S",type:"S"},
+  N:{name:"vergroting",sym:"N",type:"N"}
+};
+const LEN = {mm:0.001,millimeter:0.001,cm:0.01,centimeter:0.01,dm:0.1,decimeter:0.1,m:1,meter:1};
+const DPT = ["dpt","d","dioptrie","dioptrieën","dioptrieen","m-1","m^-1","m⁻¹","1/m"];
+const TOL = 0.02; // 2 % relatieve marge
+
+/* ========= 2. Rekenstappen (SI: lengtes in m, S in dpt) =========
+   fam: welke formule. calc: rekent uit. show: uitwerking in werkeenheid u. */
+const F = (a,b)=>`<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+const FORMULA = {
+  S:`S = ${F(1,"f")}`,
+  N:`N = ${F("b","v")} = ${F("l<sub>b</sub>","l<sub>v</sub>")}`,
+  L:`${F(1,"f")} = ${F(1,"v")} + ${F(1,"b")}`
+};
+const fmt = x => {
+  const s = Number(x.toPrecision(4)).toString();
+  return s.replace(".",",");
+};
+const inU = (x,u) => `${fmt(x/LEN[u])} ${u}`;
+const n = (x,u) => fmt(x/LEN[u]);
+function lensStep(target, a, c){ // 1/target = 1/a ∓ 1/c
+  const isF = target==="f";
+  return {fam:"L", needs:[a,c], gives:target,
+    calc:k => isF ? 1/(1/k[a]+1/k[c]) : 1/(1/k[a]-1/k[c]),
+    show:(k,u) => {
+      const inv = 1/(k[target]/LEN[u]), op = isF?"+":"−";
+      const first = isF ? "" : `Omschrijven: ${F(1,target)} = ${F(1,a)} − ${F(1,c)}<br>`;
+      return `${first}${F(1,target)} = ${F(1,n(k[a],u))} ${op} ${F(1,n(k[c],u))} = ${fmt(inv)}<br>${Q[target].sym} = ${F(1,fmt(inv))} = <b>${inU(k[target],u)}</b>`;
+    }};
+}
+const STEPS = {
+  S_from_f:{fam:"S",needs:["f"],gives:"S",calc:k=>1/k.f,
+    show:k=>`S = ${F(1,"f")} = ${F(1,fmt(k.f))} = <b>${fmt(k.S)} dpt</b> &nbsp;(f in meter!)`},
+  f_from_S:{fam:"S",needs:["S"],gives:"f",calc:k=>1/k.S,
+    show:k=>`Omschrijven: f = ${F(1,"S")}<br>f = ${F(1,fmt(k.S))} = <b>${fmt(k.f)} m</b> = ${fmt(k.f*100)} cm`},
+  f_lens:lensStep("f","v","b"),
+  b_lens:lensStep("b","f","v"),
+  v_lens:lensStep("v","f","b"),
+  N_bv:{fam:"N",needs:["b","v"],gives:"N",calc:k=>k.b/k.v,
+    show:(k,u)=>`N = ${F("b","v")} = ${F(n(k.b,u),n(k.v,u))} = <b>${fmt(k.N)}</b>`},
+  N_l:{fam:"N",needs:["lb","lv"],gives:"N",calc:k=>k.lb/k.lv,
+    show:(k,u)=>`N = ${F("l<sub>b</sub>","l<sub>v</sub>")} = ${F(n(k.lb,u),n(k.lv,u))} = <b>${fmt(k.N)}</b>`},
+  b_N:{fam:"N",needs:["N","v"],gives:"b",calc:k=>k.N*k.v,
+    show:(k,u)=>`Omschrijven: N = ${F("b","v")}, dus b = N × v<br>b = ${fmt(k.N)} × ${n(k.v,u)} = <b>${inU(k.b,u)}</b>`},
+  v_N:{fam:"N",needs:["N","b"],gives:"v",calc:k=>k.b/k.N,
+    show:(k,u)=>`Omschrijven: N = ${F("b","v")}, dus v = ${F("b","N")}<br>v = ${F(n(k.b,u),fmt(k.N))} = <b>${inU(k.v,u)}</b>`},
+  lb_N:{fam:"N",needs:["N","lv"],gives:"lb",calc:k=>k.N*k.lv,
+    show:(k,u)=>`Omschrijven: N = ${F("l<sub>b</sub>","l<sub>v</sub>")}, dus l<sub>b</sub> = N × l<sub>v</sub><br>l<sub>b</sub> = ${fmt(k.N)} × ${n(k.lv,u)} = <b>${inU(k.lb,u)}</b>`},
+  lv_N:{fam:"N",needs:["N","lb"],gives:"lv",calc:k=>k.lb/k.N,
+    show:(k,u)=>`Omschrijven: N = ${F("l<sub>b</sub>","l<sub>v</sub>")}, dus l<sub>v</sub> = ${F("l<sub>b</sub>","N")}<br>l<sub>v</sub> = ${F(n(k.lb,u),fmt(k.N))} = <b>${inU(k.lv,u)}</b>`},
+  v_sub:{fam:["N","L"],needs:["f","N"],gives:"v",calc:k=>k.f*(k.N+1)/k.N,
+    show:(k,u)=>`Uit N = ${F("b","v")} volgt b = N × v = ${fmt(k.N)} × v<br>Invullen: ${F(1,n(k.f,u))} = ${F(1,"v")} + ${F(1,fmt(k.N)+" × v")} = ${F(fmt(k.N+1),fmt(k.N)+" × v")}<br>v = ${F(fmt(k.N+1)+" × "+n(k.f,u),fmt(k.N))} = <b>${inU(k.v,u)}</b>`}
+};
+
+/* ========= 3. Opgaven =========
+   q(vraag, stappen, gegevens "symbool:eenheid", getallensets, verhaal)
+   Nieuwe opgave toevoegen = één q(...) erbij. */
+const q = (ask,steps,given,sets,text) => ({ask,steps:steps.split(" "),given:given.split(" ").map(s=>s.split(":")),sets,text});
+
+const TOPICS = [
+{id:"S",title:"Sterkte van een lens",sub:"Van brandpuntsafstand naar dioptrie en terug.",label:FORMULA.S,problems:[
+ q("S","S_from_f","f:m",[[0.25],[0.5],[0.2]],"Op het practicum krijgt Sanne een bolle lens met een brandpuntsafstand van {f}. Bereken de sterkte van deze lens."),
+ q("S","S_from_f","f:cm",[[20],[25],[10]],"Daan bekijkt postzegels met een loep. Op het handvat staat dat de brandpuntsafstand {f} is. Hoe sterk is de lens van de loep?"),
+ q("f","f_from_S","S:dpt",[[2.5],[2],[1.25]],"Opa koopt bij de drogist een leesbril met glazen van {S}. Bereken de brandpuntsafstand van zo'n brillenglas."),
+ q("S","S_from_f","f:cm",[[5],[4],[8]],"In de camera van Yara zit een lens. In de handleiding leest ze: brandpuntsafstand {f}. Bereken de sterkte van de lens."),
+ q("f","f_from_S","S:dpt",[[8],[12.5],[16]],"Een juwelier gebruikt een loep om een ring te controleren. De lens heeft een sterkte van {S}. Wat is de brandpuntsafstand?"),
+ q("S","S_from_f","f:m",[[0.8],[0.4],[1.25]],"Mila bouwt een verrekijker. De voorste lens heeft een brandpuntsafstand van {f}. Welke sterkte heeft deze lens?"),
+ q("f","f_from_S","S:dpt",[[5],[4],[6.25]],"In een oude diaprojector zit een lens van {S}. De conciërge wil weten wat de brandpuntsafstand is. Bereken die."),
+ q("S","S_from_f","f:cm",[[1.6],[0.8],[2.5]],"Het objectief van een schoolmicroscoop is een kleine lens met een brandpuntsafstand van slechts {f}. Bereken de sterkte."),
+ q("f","f_from_S","S:dpt",[[40],[20],[25]],"Het oculair van een telescoop is de lens waar je doorheen kijkt. Bij Sem heeft die lens een sterkte van {S}. Bereken de brandpuntsafstand."),
+ q("S","S_from_f","f:cm",[[12.5],[16],[40]],"Noor houdt een bolle lens in het zonlicht. Op {f} achter de lens ontstaat een heel klein, fel lichtpunt, waar de evenwijdige zonnestralen samenkomen. Hoe sterk is de lens?")
+]},
+{id:"N",title:"Vergroting",sub:"Reken met afstanden en groottes van voorwerp en beeld.",label:FORMULA.N,problems:[
+ q("N","N_bv","v:cm b:cm",[[15,45],[20,60],[12,30]],"Een lampje staat {v} voor een lens. Op een scherm, {b} achter de lens, ontstaat een scherp beeld. Bereken de vergroting."),
+ q("N","N_l","lv:cm lb:cm",[[2,10],[3,12],[4,6]],"Femke beeldt een kaarsvlam van {lv} hoog scherp af op een wit vel. Het beeld van de vlam is {lb} hoog. Hoe groot is de vergroting?"),
+ q("b","b_N","N:- v:cm",[[3,14],[4,12],[2.5,20]],"Bij een proef is de vergroting {N}. Het voorwerp staat {v} voor de lens. Op welke afstand van de lens staat het scherm met het scherpe beeld?"),
+ q("lb","lb_N","lv:cm N:-",[[2.4,50],[3.5,40],[1.8,60]],"Een dia met een boom van {lv} hoog wordt geprojecteerd. De vergroting is {N}. Hoe hoog is de boom op het scherm?"),
+ q("N","N_l","lb:m lv:cm",[[1.44,3.6],[0.9,2.4],[1.2,2.5]],"Op het filmdoek in de aula is een poppetje {lb} hoog. Op het kleine schermpje in de beamer is datzelfde poppetje {lv} hoog. Bereken de vergroting."),
+ q("v","v_N","b:cm N:-",[[60,4],[45,3],[90,6]],"Ruben ziet een scherp beeld op een scherm dat {b} achter de lens staat. De vergroting is {N}. Hoe ver staat het voorwerp van de lens?"),
+ q("lv","lv_N","lb:cm N:-",[[12,8],[9,6],[15,12]],"Met een lens wordt een zaadje vergroot op een scherm afgebeeld. Op het scherm is het {lb} groot en de vergroting is {N}. Hoe groot is het zaadje in werkelijkheid?"),
+ q("b","N_l b_N","v:cm lv:cm lb:cm",[[18,2,7],[24,4,10],[16,5,15]],"Een figuurtje van {lv} hoog staat {v} voor een lens. Het scherpe beeld op het scherm is {lb} hoog. Hoe ver staat het scherm van de lens?"),
+ q("lv","N_bv lv_N","lb:cm b:cm v:cm",[[9,75,25],[14,80,20],[6,45,30]],"Het scherpe beeld van een sleutel is {lb} lang en staat {b} achter de lens. De sleutel zelf ligt {v} voor de lens. Hoe lang is de sleutel?"),
+ q("lb","N_bv lb_N","b:m lv:cm v:cm",[[2.4,3,8],[3,2.4,12],[1.8,3.5,9]],"Een projector maakt een scherp beeld op een muur die {b} van de lens staat. Het plaatje in de projector is {lv} hoog en zit {v} voor de lens. Hoe hoog is het beeld op de muur?")
+]},
+{id:"L",title:"Lensformule",sub:"Bereken f, v of b van een scherpe afbeelding.",label:FORMULA.L,problems:[
+ q("f","f_lens","v:cm b:cm",[[30,15],[60,30],[36,18]],"Een kaars staat {v} voor een lens. Het scherpe beeld verschijnt op een scherm {b} achter de lens. Bereken de brandpuntsafstand."),
+ q("b","b_lens","f:cm v:cm",[[10,15],[20,30],[12,18]],"Lisa gebruikt een lens met een brandpuntsafstand van {f}. Ze zet een lampje {v} voor de lens. Waar moet het scherm staan voor een scherp beeld? Geef de afstand tot de lens."),
+ q("v","v_lens","f:cm b:cm",[[10,30],[15,60],[8,12]],"Het scherm staat {b} achter een lens met een brandpuntsafstand van {f}. Op welke afstand voor de lens moet het voorwerp staan om scherp afgebeeld te worden?"),
+ q("b","b_lens","v:cm f:cm",[[30,5],[60,10],[45,9]],"Jesse staat in het lokaal en vangt het beeld van een lampion op een vel papier. De lampion is {v} van zijn lens. De lens heeft een brandpuntsafstand van {f}. Hoe ver is het papier van de lens?"),
+ q("f","f_lens","b:m v:cm",[[2.1,10.5],[3,12.5],[1.3,5.2]],"Een projector geeft een scherp beeld op een muur op {b} van de lens. Het plaatje in de projector zit {v} voor de lens. Bereken de brandpuntsafstand van de lens."),
+ q("b","b_lens","v:m f:cm",[[1.05,5],[2.1,10],[0.8,5]],"Amir fotografeert een bloem die {v} van de cameralens staat. De brandpuntsafstand is {f}. Hoe ver achter de lens ontstaat het scherpe beeld?"),
+ q("v","v_lens","b:cm f:cm",[[5.25,5],[10.5,10],[12,10]],"In een fototoestel zit de sensor {b} achter de lens. De lens heeft een brandpuntsafstand van {f}. Op welke afstand van de lens is een voorwerp scherp op de foto?"),
+ q("v","v_lens","b:m f:cm",[[3,12],[4.65,15],[2.1,10]],"Een diaprojector moet een scherp beeld geven op een scherm {b} van de lens. De lens heeft f = {f}. Hoe ver moet de dia van de lens zitten?"),
+ q("f","f_lens","v:m b:cm",[[1.2,24],[0.6,15],[1.8,45]],"Eva houdt een vel papier {b} achter een loep en ziet daarop scherp het raam van het lokaal. Het raam is {v} van de loep vandaan. Bereken de brandpuntsafstand."),
+ q("b","b_lens","f:m v:cm",[[0.2,25],[0.15,20],[0.12,18]],"Op de optische bank staat een lens met een brandpuntsafstand van {f}. Het verlichte voorwerp staat {v} van de lens. Bereken de beeldafstand.")
+]},
+{id:"C",title:"Combineren",sub:"Twee formules na elkaar. Zoek zelf welke.",label:"twee formules samen",problems:[
+ q("b","f_from_S b_lens","S:dpt v:cm",[[10,15],[5,30],[4,75]],"Tim zet een lampje {v} voor een lens met een sterkte van {S}. Op welke afstand achter de lens moet hij het scherm zetten voor een scherp beeld?"),
+ q("N","b_lens N_bv","f:cm v:cm",[[10,15],[12,18],[15,20]],"Een lens heeft een brandpuntsafstand van {f}. Sara zet een voorwerp {v} voor de lens en schuift het scherm tot het beeld scherp is. Hoe groot is de vergroting?"),
+ q("S","f_lens S_from_f","v:cm b:cm",[[30,60],[60,30],[36,18]],"Een kaars staat {v} voor een onbekende lens. Het scherpe beeld staat {b} achter de lens. Bereken de sterkte van de lens."),
+ q("lb","b_lens N_bv lb_N","lv:cm f:cm v:cm",[[4,10,30],[3,12,18],[6,8,24]],"Een poppetje van {lv} hoog wordt afgebeeld met een lens (f = {f}). Het poppetje staat {v} voor de lens. Hoe hoog is het scherpe beeld?"),
+ q("v","f_from_S v_lens","b:cm S:dpt",[[30,5],[60,8],[15,10]],"Lotte wil een scherp beeld op een scherm dat {b} achter de lens staat. De lens heeft een sterkte van {S}. Hoe ver voor de lens moet het voorwerp staan?"),
+ q("f","b_N f_lens","v:cm N:-",[[15,2],[24,3],[30,4]],"Een voorwerp staat {v} voor een lens. Op het scherm ontstaat een scherp beeld met een vergroting van {N}. Bereken de brandpuntsafstand van de lens."),
+ q("f","N_l b_N f_lens","lv:cm lb:cm v:cm",[[2,6,16],[3,6,30],[1.5,7.5,12]],"Een lampje van {lv} hoog geeft een scherp beeld van {lb} hoog. Het lampje staat {v} voor de lens. Bereken de brandpuntsafstand."),
+ q("lb","v_lens N_bv lb_N","b:cm f:cm lv:cm",[[60,15,4],[36,12,5],[30,5,7.5]],"Een scherm staat {b} achter een lens met f = {f}. Er is een scherp beeld van een voorwerp van {lv} hoog. Hoe hoog is dat beeld?"),
+ q("v","v_sub","f:cm N:-",[[10,4],[12,3],[20,5]],"Milan wil met een lens van f = {f} een scherp beeld maken met een vergroting van precies {N}. Hoe ver voor de lens moet hij het voorwerp zetten?"),
+ q("b","N_l v_sub b_N","lb:cm lv:cm f:cm",[[96,2.4,10],[60,3,12],[75,2.5,8]],"In een projector zit een plaatje van {lv} hoog. Op het scherm moet het {lb} hoog en scherp zijn. De lens heeft een brandpuntsafstand van {f}. Hoe ver van de lens moet het scherm staan?")
+]}];
+
+/* ========= 4. Opgave opbouwen en antwoord controleren ========= */
+function build(p, i){
+  const vals = p.sets[i], k = {};
+  p.given.forEach(([s,u],j)=>{ k[s] = u in LEN ? vals[j]*LEN[u] : vals[j]; });
+  for (const id of p.steps){ const st = STEPS[id]; k[st.gives] = st.calc(k); }
+  const lens = p.given.filter(([,u])=>u in LEN).map(([,u])=>u);
+  const unit = lens.length && lens.every(u=>u==="m") ? "m" : "cm";
+  const show = {};
+  p.given.forEach(([s,u],j)=>{ show[s] = fmt(vals[j]) + (u==="-"?"":" "+u); });
+  const fams = [...new Set(p.steps.flatMap(id=>STEPS[id].fam))];
+  return {p,k,unit,show,fams,text:p.text.replace(/\{(\w+)\}/g,(_,s)=>`<b>${show[s]}</b>`)};
+}
+const close = (a,b) => Math.abs(a-b) <= TOL*Math.abs(b) + 1e-12;
+function check(o, rawNum, rawUnit){
+  const ask = o.p.ask, type = Q[ask].type, target = o.k[ask];
+  let s = rawNum.trim();
+  if (type==="N") s = s.replace(/\s*(x|×|keer)$/i,"");
+  if (!s) return {r:"input",msg:"Vul eerst een getal in."};
+  if (!/^[+-]?(\d+([.,]\d*)?|[.,]\d+)$/.test(s)) return {r:"input",msg:type==="N"?"Vul alleen een getal in, bijvoorbeeld 2,5.":"Vul in het eerste vak alleen een getal in, bijvoorbeeld 2,5. De eenheid hoort in het tweede vak."};
+  const x = parseFloat(s.replace(",","."));
+  const u = (rawUnit||"").trim().toLowerCase().replace(/\s+/g,"").replace(/\.$/,"");
+  // Vergeten om te rekenen naar meter: antwoord is 100x te klein
+  const cmSlip = ask==="S" && close(x, target/100);
+  if (type==="N") return close(x,target) ? {r:"ok"} : {r:"wrong"};
+  const known = type==="S" ? DPT.includes(u) : Object.prototype.hasOwnProperty.call(LEN,u);
+  const value = type==="len" && known ? x*LEN[u] : x;
+  if (known && close(value,target)) return {r:"ok"};
+  const numberFits = type==="S" ? close(x,target) : ["mm","cm","dm","m"].some(e=>close(x*LEN[e],target));
+  if (numberFits){
+    let msg = !u ? "Je getal klopt, maar de eenheid ontbreekt. Vul die in het tweede vak in."
+      : !known ? `Je getal klopt, maar “${esc(rawUnit.trim())}” is hier geen goede eenheid.`
+      : "Je getal klopt, maar het past niet bij deze eenheid.";
+    if (ask==="f" && o.p.steps.includes("f_from_S")) msg += " Denk eraan: uit f = 1/S komt f in meter.";
+    return {r:"unit",msg};
+  }
+  return {r:"wrong",cmSlip,noUnit:!known};
+}
+const esc = t => t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ========= 5. Hints en uitwerking ========= */
+const usesS = o => o.p.steps.some(id=>STEPS[id].fam==="S");
+function sWarning(o){
+  if (!usesS(o)) return "";
+  if (o.p.steps.includes("f_from_S")) return "<p><b>Let op:</b> bereken je f uit de sterkte, dan is f in <b>meter</b>. Reken daarna om als je verder in cm werkt.</p>";
+  return "<p><b>Let op:</b> bij de sterkte van een lens mag f alleen in <b>meter</b>.</p>";
+}
+function hint1(o){
+  const li = o.p.given.map(([s])=>`<li>${Q[s].sym} = ${o.show[s]} <span class="muted">(${Q[s].name})</span></li>`).join("");
+  return `<h3>Hint 1: welke grootheden zie je?</h3><ul>${li}<li><b>Gevraagd: ${Q[o.p.ask].sym}</b> <span class="muted">(${Q[o.p.ask].name})</span></li></ul>${sWarning(o)}`;
+}
+function hint2(o){
+  const li = o.fams.map(f=>`<div class="math">${FORMULA[f]}</div>`).join("");
+  const two = o.fams.length>1 ? "<p>Je hebt twee formules nodig. Bedenk welke grootheid ze allebei hebben.</p>" : "";
+  return `<h3>Hint 2: ${o.fams.length>1?"deze formules heb":"deze formule heb"} je nodig</h3>${li}${two}${sWarning(o)}`;
+}
+function answerText(o){
+  const a = o.p.ask, x = o.k[a];
+  if (a==="N") return fmt(x);
+  if (a==="S") return fmt(x)+" dpt";
+  const main = inU(x,o.unit);
+  if (o.unit==="cm" && x>=1) return `${main} (= ${inU(x,"m")})`;
+  if (o.unit==="m") return `${main} (= ${inU(x,"cm")})`;
+  return main;
+}
+function working(o){
+  const steps = [];
+  const conv = o.p.given.filter(([s,u])=>u in LEN && u!==(usesS(o)&&o.p.ask==="S"&&s==="f"&&o.p.steps.length===1?"m":o.unit));
+  if (conv.length){
+    const to = (o.p.ask==="S" && o.p.steps.length===1) ? "m" : o.unit;
+    steps.push("Eerst omrekenen:<br>"+conv.map(([s])=>`${Q[s].sym} = ${o.show[s]} = ${inU(o.k[s],to)}`).join("<br>"));
+  }
+  for (const id of o.p.steps){
+    if (id==="S_from_f" && o.p.steps.length>1) steps.push(`Omrekenen naar meter: f = ${inU(o.k.f,"cm")} = ${fmt(o.k.f)} m`);
+    steps.push(STEPS[id].show(o.k,o.unit));
+  }
+  return `<ol class="math">${steps.map(s=>`<li>${s}</li>`).join("")}</ol>`;
+}
+
+/* ========= 6. Schermen ========= */
+const app = typeof document!=="undefined" ? document.getElementById("app") : null;
+const state = {}; // alleen in het geheugen: opnieuw laden = schoon beginnen
+let cur = null;
+
+function newState(t){ return {i:0,round:1,results:[],set:t.problems.map(p=>Math.floor(Math.random()*p.sets.length))}; }
+function newTask(t){
+  const st = state[t.id];
+  st.o = build(t.problems[st.i], st.set[st.i]);
+  st.fails = 0; st.done = false; st.fb = []; st.val = ""; st.uval = "";
+}
+function next(t){
+  const st = state[t.id];
+  st.i++;
+  if (st.i>=t.problems.length){ // nieuwe ronde met andere getallen
+    st.i = 0; st.round++; st.results = [];
+    st.set = t.problems.map((p,j)=>(st.set[j]+1+Math.floor(Math.random()*(p.sets.length-1)))%p.sets.length);
+  }
+  newTask(t); draw();
+}
+const LENS_SVG = `<svg viewBox="0 0 220 130" aria-hidden="true" fill="none">
+<line x1="0" y1="65" x2="220" y2="65" stroke="var(--line)" stroke-width="2"/>
+<path d="M90 10 Q112 65 90 120 Q68 65 90 10Z" stroke="var(--accent)" stroke-width="3"/>
+<path d="M0 35H90L210 95M0 65H215M0 95H90L210 35" stroke="var(--ray)" stroke-width="2"/>
+<circle cx="150" cy="65" r="4" fill="var(--ink)"/><text x="145" y="88" fill="var(--ink)" font-size="14">F</text></svg>`;
+
+function menu(){
+  cur = null;
+  app.innerHTML = `<div class="hero"><div><h1>Lenzentrainer</h1><p class="muted">Lees het verhaal, zoek de grootheden en reken op papier. Vul daarna je antwoord in.</p></div>${LENS_SVG}</div>
+  <div class="menu">${TOPICS.map(t=>`<button data-t="${t.id}"><span class="f">${t.label}</span><span><b>${t.title}</b><span class="d">${t.sub}</span></span></button>`).join("")}</div>`;
+  app.querySelectorAll("[data-t]").forEach(el=>el.onclick=()=>open(el.dataset.t));
+}
+function open(id){
+  cur = TOPICS.find(t=>t.id===id);
+  if (!state[id]){ state[id]=newState(cur); newTask(cur); }
+  draw(); window.scrollTo(0,0);
+}
+function draw(){
+  const t = cur, st = state[t.id], o = st.o, isN = o.p.ask==="N";
+  const dots = t.problems.map((_,j)=>`<i class="${st.results[j]||(j===st.i?"now":"")}"></i>`).join("");
+  app.innerHTML = `<div class="bar"><button id="home">← Hoofdmenu</button><h2>${t.title}</h2><span class="muted">Opgave ${st.i+1} van ${t.problems.length} · ronde ${st.round}</span></div>
+  <div class="dots" aria-hidden="true">${dots}</div>
+  <div class="card"><p class="story">${o.text}</p>
+    <div class="fields">
+      <label for="num">${Q[o.p.ask].type==="N"?"Vergroting N":"Antwoord"}<input id="num" inputmode="decimal" autocomplete="off" value="${esc(st.val)}"></label>
+      ${isN?"":`<label for="unit">Eenheid<input id="unit" class="unit" autocomplete="off" value="${esc(st.uval)}" autocapitalize="off" spellcheck="false"></label>`}
+      <button type="button" class="primary" id="go">Controleer</button>
+      <button type="button" id="next">Nieuwe opgave</button>
+    </div></div>
+  <div id="fb" aria-live="polite">${st.fb.join("")}</div>`;
+  const $ = id => app.querySelector("#"+id);
+  $("home").onclick = menu;
+  $("next").onclick = ()=>next(t);
+  if (st.done){ $("num").disabled = true; if($("unit")) $("unit").disabled = true; $("go").disabled = true; $("next").classList.add("primary"); }
+  // Bewust geen <form>: sommige voorbeeldweergaven blokkeren het versturen van formulieren
+  const go = () => { if(!st.done) submit(t, $("num").value, $("unit")?$("unit").value:""); };
+  $("go").onclick = go;
+  app.querySelectorAll("input").forEach(el=>el.onkeydown = e => { if(e.key==="Enter"){ e.preventDefault(); go(); } });
+  (st.done ? $("next") : $("num")).focus({preventScroll:true});
+}
+const box = (cls,html) => `<div class="fb ${cls}">${html}</div>`;
+function submit(t, num, unit){
+  const st = state[t.id], o = st.o, res = check(o,num,unit);
+  st.val = num; st.uval = unit;
+  // Eerdere meldingen over invoer of eenheid weghalen
+  st.fb = st.fb.filter(h=>!h.includes("data-temp"));
+  if (res.r==="input" || res.r==="unit"){
+    st.fb.unshift(`<div class="fb warn" data-temp>${res.msg}</div>`);
+  } else if (res.r==="ok"){
+    st.done = true; st.results[st.i] = "ok";
+    const praise = st.fails ? "Goed gedaan, je hebt het gevonden!" : "Helemaal goed, in één keer!";
+    st.fb = [box("ok",`<h3>✓ ${praise}</h3><p>${Q[o.p.ask].sym} = ${answerText(o)}</p><details><summary>Bekijk de uitwerking</summary>${working(o)}</details>`)];
+  } else {
+    st.fails++;
+    const slip = res.cmSlip ? "<p><b>Het lijkt erop dat je f in cm hebt ingevuld.</b> Bij S = 1/f mag f alleen in meter. Reken f eerst om.</p>" : "";
+    const nu = res.noUnit && o.p.ask!=="N" ? "<p>Vergeet ook de eenheid niet.</p>" : "";
+    if (st.fails===1) st.fb = [box("bad",`<p><b>✗ Nog niet goed.</b></p>${slip}${nu}${hint1(o)}`)];
+    else if (st.fails===2) st.fb = [box("bad",`<p><b>✗ Nog niet goed.</b></p>${slip}${nu}${hint2(o)}`), box("warn",hint1(o))];
+    else {
+      st.done = true; st.results[st.i] = "no";
+      st.fb = [box("bad",`<h3>✗ Dit is de uitwerking</h3>${slip}${working(o)}<p><b>Antwoord: ${Q[o.p.ask].sym} = ${answerText(o)}</b></p><p>Bekijk goed welke stappen je nodig had. Probeer het daarna bij een nieuwe opgave.</p>`)];
+    }
+  }
+  draw();
+  app.querySelector("#fb").scrollIntoView({block:"nearest"});
+}
+if (app) menu();
+</script>
+</body>
+</html>
